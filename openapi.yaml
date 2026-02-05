@@ -1,0 +1,64 @@
+openapi: 3.0.3
+info:
+  title: strict-middleware-demo
+  version: "1.0.0"
+paths:
+  /process:
+    post:
+      summary: Process a request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProcessRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessResponse"
+        "429":
+          description: Busy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    ProcessRequest:
+      type: object
+      additionalProperties: false
+      required: [email, text]
+      properties:
+        email:
+          type: string
+          format: email
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    ProcessResponse:
+      type: object
+      additionalProperties: false
+      required: [status, request_id]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        request_id:
+          type: string
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [status, error_code, request_id]
+      properties:
+        status:
+          type: string
+          enum: [error]
+        error_code:
+          type: string
+          enum: [busy]
+        request_id:
+          type: string
